@@ -3,7 +3,7 @@ import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { DEFAULT_APP_PORT } from './common/constants/app';
+import { DEFAULT_BACKEND_PORT } from './common/constants/app';
 import { ValidationFilter } from './common/filters/validation.filter';
 import { TypeOrmExceptionFilter } from './common/filters/typeorm-exceptions.filter';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
@@ -11,7 +11,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter';
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const configService = app.get(ConfigService);
-  const port = configService.get<number>('APP_PORT', DEFAULT_APP_PORT);
+  const port = configService.get<number>('BACKEND_PORT', DEFAULT_BACKEND_PORT);
   const origin = configService.get<string>('ORIGIN');
 
   app.enableCors({
@@ -34,7 +34,10 @@ async function bootstrap() {
     .setTitle('КупиПодариДай')
     .setDescription('API для сервиса вишлистов')
     .setVersion('1.0.0')
-    .addServer('http://localhost:3001', 'Development')
+    .addServer(
+      'https://api.kupi-podari.students.nomorepartiessite.ru',
+      'Production',
+    )
     .addBearerAuth()
     .build();
   const documentFactory = () => SwaggerModule.createDocument(app, config);

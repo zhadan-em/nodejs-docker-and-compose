@@ -1,1 +1,1 @@
-export const DEFAULT_APP_PORT = 3001;
+export const DEFAULT_BACKEND_PORT = 3000;

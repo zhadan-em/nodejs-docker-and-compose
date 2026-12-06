@@ -1,0 +1,55 @@
+services:
+  frontend:
+    container_name: kupipodariday-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: kupipodariday-frontend
+    ports:
+      - ${FRONTEND_PORT}:80
+    env_file: .env
+    depends_on:
+      - backend
+    networks:
+      - public
+    restart: on-failure
+
+  database:
+    container_name: postgres
+    image: postgres:18-alpine
+    env_file: .env
+    environment:
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - postgres_data:${PGDATA}
+    networks:
+      - isolated
+    restart: on-failure
+
+  backend:
+    container_name: kupipodariday-backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: kupipodariday-backend
+    ports:
+      - ${BACKEND_PORT}:3000
+    env_file: ./backend/.env
+    depends_on:
+      - database
+    networks:
+      - public
+      - isolated
+    restart: on-failure
+
+volumes:
+  postgres_data:
+
+networks:
+  isolated:
+    driver: bridge
+    internal: true
+  public:
+    driver: bridge
